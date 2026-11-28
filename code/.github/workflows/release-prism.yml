@@ -14,6 +14,8 @@ concurrency:
 
 env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+  # Pin the prebuilt web UI: upstream "latest" changed its file layout and fails scripts/ui-assets.cmake validation
+  HF_UI_VERSION: b12017
   CMAKE_ARGS: "-DLLAMA_BUILD_EXAMPLES=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DGGML_RPC=ON"
 
 jobs:
@@ -143,12 +145,18 @@ jobs:
     strategy:
       matrix:
         include:
+          # The ggml default list plus 75-real: Turing gets machine code, not only PTX (#332).
+          # 13.x: also 80-real and 90-real, since a driver older than the toolkit cannot JIT its PTX (#443).
+          # 90-virtual stays so GPUs with no cubin here (sm_100, sm_103, sm_110) can still JIT.
           - cuda: '12.4'
             cuda_pkg: '12-4'
+            cuda_archs: '50-virtual;61-virtual;70-virtual;75-real;80-virtual;86-real;89-real;90-virtual'
           - cuda: '12.8'
             cuda_pkg: '12-8'
+            cuda_archs: '50-virtual;61-virtual;70-virtual;75-real;80-virtual;86-real;89-real;90-virtual;120a-real'
           - cuda: '13.3'
             cuda_pkg: '13-3'
+            cuda_archs: '75-real;80-real;86-real;89-real;90-real;90-virtual;120a-real;121a-real'
 
     steps:
       - name: Clone
@@ -181,6 +189,7 @@ jobs:
             -DGGML_BACKEND_DL=ON \
             -DGGML_CPU_ALL_VARIANTS=ON \
             -DGGML_CUDA=ON \
+            -DCMAKE_CUDA_ARCHITECTURES="${{ matrix.cuda_archs }}" \
             ${{ env.CMAKE_ARGS }}
           cmake --build build --config Release -j $(nproc) 2>&1 | grep -v "^nvcc warning"
 
@@ -224,6 +233,11 @@ jobs:
       - name: Install Ninja
         run: choco install ninja
 
+      - name: Install LLVM
+        run: |
+          choco install llvm --version=22.1.8
+          echo "C:\Program Files\LLVM\bin" >> $env:GITHUB_PATH
+
       - name: Build
         shell: cmd
         run: |
@@ -235,6 +249,7 @@ jobs:
             -DGGML_BACKEND_DL=ON ^
             -DGGML_CPU_ALL_VARIANTS=${{ matrix.arch == 'x64' && 'ON' || 'OFF' }} ^
             -DGGML_OPENMP=ON ^
+            -DGGML_OPENMP_FETCH=ON ^
             ${{ env.CMAKE_ARGS }}
           cmake --build build --config Release
 
@@ -244,13 +259,7 @@ jobs:
 
       - name: Pack artifacts
         run: |
-          # Resolve the LLVM OpenMP runtime DLL by glob: the MSVC redist version
-          # directory (and VS product dir) changes with runner-image updates, so a
-          # hardcoded path rots (upstream pins it and bumps it by hand each time).
-          $OmpDll = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\*\Enterprise\VC\Redist\MSVC\*\debug_nonredist\${{ matrix.arch }}\Microsoft.VC14*.OpenMP.LLVM\libomp140.${{ matrix.arch == 'x64' && 'x86_64' || 'aarch64' }}.dll" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1
-          if (-not $OmpDll) { throw "libomp140 DLL not found under any MSVC redist version" }
-          Write-Host "Using OpenMP runtime: $($OmpDll.FullName)"
-          Copy-Item $OmpDll.FullName .\build\bin\Release\
+          # libomp.dll and its license are copied next to the binaries by GGML_OPENMP_FETCH
           7z a -snl llama-${{ steps.tag.outputs.name }}-bin-win-cpu-${{ matrix.arch }}.zip .\build\bin\Release\*
 
       - name: Upload artifacts
@@ -265,12 +274,13 @@ jobs:
     strategy:
       matrix:
         include:
+          # x64: the ggml default list plus 75-real (#332); 13.x also 80-real and 90-real (#443)
           - cuda: '12.4'
             arch: x64
-            defines: ''
+            defines: '-DCMAKE_CUDA_ARCHITECTURES="50-virtual;61-virtual;70-virtual;75-real;80-virtual;86-real;89-real;90-virtual"'
           - cuda: '13.3'
             arch: x64
-            defines: ''
+            defines: '-DCMAKE_CUDA_ARCHITECTURES="75-real;80-real;86-real;89-real;90-real;90-virtual;120a-real;121a-real"'
           - cuda: '13.4'
             arch: arm64
             defines: '-DCMAKE_TOOLCHAIN_FILE=cmake/arm64-windows-msvc-cuda.cmake'
@@ -478,7 +488,7 @@ jobs:
       matrix:
         include:
           - ROCM_VERSION: "7.2.1"
-            gpu_targets: "gfx908;gfx90a;gfx942;gfx1030;gfx1100;gfx1101;gfx1102;gfx1151;gfx1150;gfx1200;gfx1201"
+            gpu_targets: "gfx908;gfx90a;gfx942;gfx1030;gfx1035;gfx1103;gfx1100;gfx1101;gfx1102;gfx1151;gfx1150;gfx1200;gfx1201"
             build: 'x64'
 
     steps:
@@ -562,7 +572,7 @@ jobs:
       matrix:
         include:
           - name: "radeon"
-            gpu_targets: "gfx1150;gfx1151;gfx1200;gfx1201;gfx1100;gfx1101;gfx1102;gfx1030;gfx1031;gfx1032"
+            gpu_targets: "gfx1150;gfx1151;gfx1200;gfx1201;gfx1100;gfx1101;gfx1102;gfx1030;gfx1031;gfx1032;gfx1035;gfx1103"
 
     steps:
       - name: Clone
