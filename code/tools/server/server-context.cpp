@@ -5125,6 +5125,7 @@ private:
         // yield to the queue, so we can still handle metrics tasks while decoding
         // note: the sync is done here too, so that the wait is also covered by the yield
         int ret = 0;
+        static const bool prefill_lean = [] { const char * e = getenv("LLAMA_MTP_PREFILL_LEAN"); return e && atoi(e) != 0; }();
         const bool srv_t_on = srv_timing_on();
         const int64_t srv_t0 = srv_t_on ? ggml_time_us() : 0;
         queue_tasks.yield_to_queue([&]() {
