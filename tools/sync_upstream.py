@@ -58,7 +58,7 @@ def merge3(ours, base, theirs):
         (p / "ours").write_bytes(ours.encode("utf-8", "surrogateescape"))
         (p / "base").write_bytes(base.encode("utf-8", "surrogateescape"))
         (p / "theirs").write_bytes(theirs.encode("utf-8", "surrogateescape"))
-        r = subprocess.run(["git", "merge-file", "-p", "--diff3",
+        r = subprocess.run(["git", "merge-file", "-p", "--ours",
                             str(p / "ours"), str(p / "base"), str(p / "theirs")],
                            capture_output=True)
         text = r.stdout.decode("utf-8", "surrogateescape")
