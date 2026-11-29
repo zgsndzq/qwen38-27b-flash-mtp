@@ -1,7 +1,7 @@
 # Qwen3.8-27B-Flash-MTP — 运行包
 
 三值量化（`PTQ1_0`）的 27B 代码模型，MTP 自投机草稿头**烘在同一个 gguf 里**。
-权重 5.79 GB，**8 GB 显存的消费级卡就能整模型驻留**。
+权重 5.80 GB，**8 GB 显存的消费级卡就能整模型驻留**。
 
 引擎是对 `PrismML-Eng/llama.cpp` 的 fork —— 官方 llama.cpp **跑不了这个模型**
 （`PTQ1_0` 张量类型、MTP 草稿上下文都是这个 fork 才有的）。
@@ -32,7 +32,7 @@ K/V 预取等改动。
 
 | 从哪 | 拿什么 | 多大 | 必须吗 |
 |---|---|---|---|
-| **Hugging Face** → `SuperLogic/Qwen3.8-27B-Flash-MTP-GGUF` | 权重 | 5.79 GB + 0.59 GB | **必须** |
+| **Hugging Face** → `SuperLogic/Qwen3.8-27B-Flash-MTP-V2-GGUF` | 权重 | 5.80 GB + 0.59 GB | **必须** |
 | **GitHub Releases** → `qwen38-27b-flash-mtp-win64-<commit>.zip` | 预编译二进制 + CUDA 运行时 + 本包 | ≈600 MB | 不想自己编就要 |
 | **GitHub 源码仓** → `zgsndzq/llama.cpp-qwen38-flash` | 引擎源码 | 400 MB | 想自己编才要 |
 | 本仓 → `zgsndzq/qwen38-27b-flash-mtp` | 启动脚本 + `features.ini` + 客户端 + 源码 | — | 就是你现在看的这个 |
@@ -51,7 +51,7 @@ qwen38-27b-flash-mtp\
 │   ├── bin\            ← llama-server.exe + 全部 dll（zip 自带）
 │   └── cuda\bin\       ← CUDA 运行时（zip 自带，**不用装 CUDA Toolkit**）
 ├── weights\            ← ★ gguf 放这里
-│   ├── Qwen3.8-27B-Flash-MTP.gguf        主模型 5.79 GB
+│   ├── Qwen3.8-27B-Flash-MTP-V2.gguf     主模型 5.80 GB（Bonsai 2.5）
 │   └── mmproj-Qwen3.8-27B-Q8_0.gguf      视觉 0.59 GB，要读图才需要
 ├── maps\               ← 24k 草稿短名单（自带，别删）
 ├── llmchat\            ← 命令行客户端（可选）
@@ -61,13 +61,14 @@ qwen38-27b-flash-mtp\
 ```
 
 `weights\` 目录名不能改（启动脚本按 `%~dp0weights\` 找），
-文件名要和 `llmserver.bat` 里的 `MODEL=` 一致。
+文件名要和 `server.json` 里的 `model` 一致。旧模型改读 `server.v1.json`，见下。
 
 ---
 
 ## 三、跑起来
 
-**不需要编译**，双击 `llmserver.bat`。看到这两行就成了：
+**不需要编译**，双击 `llmserver.bat`（默认就是 V2，Bonsai 2.5）。
+想跑旧的 Bonsai 2 模型：`llmserver.bat v1`。看到这两行就成了：
 
 ```
 load_model: initializing, n_slots = 1, n_ctx_slot = 131072
@@ -97,7 +98,7 @@ curl http://127.0.0.1:18080/v1/chat/completions \
 | 开放式闲聊 | 30–40 t/s | 接受率 0.3 左右，每轮 1 个 |
 | prefill | **450–500 t/s**（浅）→ 265（32K）→ 213（64K） | |
 
-decode 的账按「每轮」算：一轮前向读一遍 5.79 GB 权重，8 GB 笔记本卡有效带宽约
+decode 的账按「每轮」算：一轮前向读一遍 5.80 GB 权重，8 GB 笔记本卡有效带宽约
 215 GB/s ⇒ **28–29 ms 一轮**。
 
 - **代码生成**：一轮带 4.2 token ⇒ 带宽上限 ≈145 t/s，实测 70 = **48%**，差距在启动开销、5 行 verify、采样。

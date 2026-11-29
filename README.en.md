@@ -1,7 +1,7 @@
 # Qwen3.8-27B-Flash-MTP — runtime package
 
 A 27B code model, ternary-quantised (`PTQ1_0`), with an MTP self-speculative draft head
-**packed into the same gguf**. 5.79 GB of weights, fully resident on an **8 GB** consumer card.
+**packed into the same gguf**. 5.80 GB of weights, fully resident on an **8 GB** consumer card.
 
 The engine is a fork of `PrismML-Eng/llama.cpp` — upstream llama.cpp **cannot run this
 model**: the `PTQ1_0` tensor type and the MTP draft context only exist here.
@@ -34,7 +34,7 @@ Incremental builds are unaffected.
 
 | Where | What | Size | Needed? |
 |---|---|---|---|
-| **Hugging Face** → `SuperLogic/Qwen3.8-27B-Flash-MTP-GGUF` | weights | 5.79 GB + 0.59 GB | **yes** |
+| **Hugging Face** → `SuperLogic/Qwen3.8-27B-Flash-MTP-V2-GGUF` | weights | 5.80 GB + 0.59 GB | **yes** |
 | **GitHub Releases** → `qwen38-27b-flash-mtp-win64-<commit>.zip` | prebuilt binaries + CUDA runtime + this package | ≈600 MB | if you do not want to build |
 | **GitHub source** → `zgsndzq/llama.cpp-qwen38-flash` | engine source | 400 MB | only if you build |
 | This repo → `zgsndzq/qwen38-27b-flash-mtp` | launcher, `features.ini`, client, source | — | what you are reading |
@@ -52,7 +52,7 @@ qwen38-27b-flash-mtp\
 │   ├── bin\            llama-server.exe + every dll (in the zip)
 │   └── cuda\bin\       CUDA runtime (in the zip, no CUDA Toolkit needed)
 ├── weights\            ★ put the gguf here
-│   ├── Qwen3.8-27B-Flash-MTP.gguf        main model, 5.79 GB
+│   ├── Qwen3.8-27B-Flash-MTP-V2.gguf     main model, 5.80 GB (Bonsai 2.5)
 │   └── mmproj-Qwen3.8-27B-Q8_0.gguf      vision, 0.59 GB, only for images
 ├── maps\               24k draft shortlist (shipped, do not delete)
 ├── llmchat\            command-line client (optional)
@@ -62,7 +62,7 @@ qwen38-27b-flash-mtp\
 ```
 
 The `weights\` directory name is fixed (`%~dp0weights\` in the launcher); the file names
-must match `MODEL=` in `llmserver.bat`.
+must match `model` in `server.json`. The older Bonsai 2 build reads `server.v1.json`.
 
 ---
 
@@ -99,7 +99,7 @@ and `kv-vram-cells=32768` (half the KV in VRAM, half in host RAM). On a 6 GB car
 | Open-ended prose | 30–40 t/s | acceptance ~0.3, one token per round |
 | prefill | **450–500 t/s** shallow → 265 at 32K → 213 at 64K | |
 
-Decode is accounted per *round*: one forward pass reads all 5.79 GB of weights, and a
+Decode is accounted per *round*: one forward pass reads all 5.80 GB of weights, and a
 laptop 4060 moves ~215 GB/s, so a round costs **28–29 ms**.
 
 - **Code generation**: 4.2 tokens per round ⇒ a bandwidth bound of ~145 t/s; the measured
