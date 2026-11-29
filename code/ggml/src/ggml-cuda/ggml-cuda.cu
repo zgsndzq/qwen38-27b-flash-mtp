@@ -7791,10 +7791,6 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
             ggml_cuda_tier_graph_begin(*cuda_ctx, tier, cgraph, !use_cuda_graph && !should_launch_concurrent_events);
             const bool tier_active = !tier.rd.empty() || !tier.fa.empty();
 
-            // GGML_CUDA_OP_TIMING=1: see ggml_cuda_op_timing
-            static const bool op_timing = getenv("GGML_CUDA_OP_TIMING") != nullptr;
-            const bool timing = op_timing && !use_cuda_graph;
-
             for (int i = 0; i < cgraph->n_nodes; i++) {
                 ggml_tensor * node = cgraph->nodes[i];
                 if (tier_active) {

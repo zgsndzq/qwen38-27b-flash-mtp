@@ -826,7 +826,7 @@ static void ggml_cuda_op_gated_delta_net_impl(
 #define GDN_LAUNCH_X(KDA_, KEEP_, RAW_, PRE_, DST_, STATE_, SSTRIDE_, ALLOW_)                      \
     launch_gated_delta_net<KDA_, KEEP_, RAW_, PRE_>(q_d, k_d, v_d, g_d, b_d, rb_d, ra_d, s_d, DST_, STATE_, \
         S_v, H, n_tokens, n_seqs, sq1, sq2, sq3, sv1, sv2, sv3,                                    \
-        sb1, sb2, sb3, neqk1, rq3, scale, SSTRIDE_, K, s_ids, s_row_stride, stream, ALLOW_)
+        sb1, sb2, sb3, neqk1, rq3, scale, SSTRIDE_, K, s_ids, s_row_stride, stream, gdn_replay_args(), ALLOW_)
 #define GDN_LAUNCH(KDA_, KEEP_, RAW_, PRE_) GDN_LAUNCH_X(KDA_, KEEP_, RAW_, PRE_, dst_d, state_d, state_slot_stride, true)
 
     // GGML_CUDA_GDN_XCHECK=1 (needs GGML_CUDA_DISABLE_GRAPHS=1): run the stock kernel into temporaries, then the selected
