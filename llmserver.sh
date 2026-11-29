@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Config file to load. To run the older Bonsai 2 model, change this line to server.v1.json.
-CONFIG="llmserver.json"
+# Config file to load. To run the older Bonsai 2 model, change this line to config/server.v1.json.
+CONFIG="config/llmserver.json"
 set -e
 cd "$(dirname "$(readlink -f "$0")")"
-exec python3 run_server.py "$CONFIG"
+exec python3 launcher/run_server.py "$CONFIG"

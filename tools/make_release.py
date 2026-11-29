@@ -21,11 +21,8 @@ OUT_DIR = ROOT.parent / "release"
 
 # 顶层文件与目录：整棵打进去
 TOP_FILES = ["LICENSE", "NOTICE", "README.md", "README.en.md",
-             "MAINTAINERS.md", "MAINTAINERS.en.md", "features.ini",
-             "llmserver.bat", "llmserver-mem.bat", "llmserver.sh",
-             "run_server.py", "free_port.py",
-             "llmserver.json", "server.v1.json", "server.mem.json"]
-TOP_DIRS = ["maps", "llmchat", "tools", "build"]
+             "llmserver.bat", "llmserver.sh"]
+TOP_DIRS = ["maps", "llmchat", "tools", "launcher", "mem", "config", "build"]
 # build/ 里只要这两块：src/bin 是最新编译产物（find_server() 优先它），
 # cuda 是随包带的 CUDA 运行时。build/bin 是旧的静态副本，不要再打进去。
 BUILD_KEEP = ["build/src/bin", "build/cuda"]
@@ -56,7 +53,7 @@ def iter_files(with_source: bool):
         else:
             print(f"[warn] 缺少 {rel}", file=sys.stderr)
 
-    dirs = [ROOT / d for d in ["maps", "llmchat", "tools"]] + [ROOT / b for b in BUILD_KEEP]
+    dirs = [ROOT / d for d in ["maps", "llmchat", "tools", "launcher", "mem", "config"]] + [ROOT / b for b in BUILD_KEEP]
     if with_source:
         dirs.append(ROOT / "code")
 

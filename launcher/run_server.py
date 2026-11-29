@@ -20,10 +20,10 @@ from pathlib import Path
 
 from free_port import free_port
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent   # launcher/ -> the runtime root
 WIN = os.name == "nt"
 BIN = "llama-server.exe" if WIN else "llama-server"
-DEFAULT_CONF = "llmserver.json"
+DEFAULT_CONF = "config/llmserver.json"
 
 # perf.csv is on by default: one D line per decode plus one A line per speculative
 # accept, which is what the monitoring view reads. It keeps the newest 1000 records;
@@ -55,7 +55,7 @@ def config_path(name=None):
     p = Path(name)
     if p.suffix == ".json" or p.parent != Path("."):
         return p if p.is_absolute() else HERE / p
-    return HERE / f"server.{name}.json"
+    return HERE / "config" / f"server.{name}.json"
 
 
 def load_config(name=None):

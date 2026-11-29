@@ -24,7 +24,7 @@
   "ngram_n_min": 24,
   "ngram_n_max": 24,
   "bench": false,
-  "features_file": "features.ini",
+  "features_file": "config/features.ini",
   "features_section": "qwen",
   "memory": {
     "paths": ["weights/mem/xq-mem-27b.gguf"],
