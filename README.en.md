@@ -62,7 +62,7 @@ qwen38-27b-flash-mtp\
 ```
 
 The `weights\` directory name is fixed (`%~dp0weights\` in the launcher); the file names
-must match `model` in `server.json`. The older Bonsai 2 build reads `server.v1.json`.
+must match `model` in `llmserver.json`.
 
 ---
 

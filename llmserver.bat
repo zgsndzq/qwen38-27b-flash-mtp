@@ -1,12 +1,11 @@
 @echo off
 cd /d "%~dp0"
 
-rem Config file to load. A file named on the command line wins.
-set "CONFIG=server.json"
+rem Config file to load. To run the older Bonsai 2 model, change this one line
+rem to server.v1.json (that profile is kept next to this script).
+set "CONFIG=llmserver.json"
 rem PY: full path if 'python' is not on PATH
 set "PY=python"
-
-if not "%~1"=="" set "CONFIG=%~1"
 
 title llama-server %CONFIG%
 "%PY%" "%~dp0run_server.py" %CONFIG%

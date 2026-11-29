@@ -23,7 +23,7 @@ from free_port import free_port
 HERE = Path(__file__).resolve().parent
 WIN = os.name == "nt"
 BIN = "llama-server.exe" if WIN else "llama-server"
-DEFAULT_CONF = "server.json"
+DEFAULT_CONF = "llmserver.json"
 
 # perf.csv is on by default: one D line per decode plus one A line per speculative
 # accept, which is what the monitoring view reads. It keeps the newest 1000 records;
@@ -46,7 +46,7 @@ DEBUG_ALL = {
 
 
 def config_path(name=None):
-    """server.json, or server.<name>.json for a named profile.
+    """llmserver.json, or server.<name>.json for a named profile.
 
     A name that is a path (.json suffix or a directory part) is taken as-is, so
     an absolute file outside the tree still works."""

@@ -61,14 +61,14 @@ qwen38-27b-flash-mtp\
 ```
 
 `weights\` 目录名不能改（启动脚本按 `%~dp0weights\` 找），
-文件名要和 `server.json` 里的 `model` 一致。旧模型改读 `server.v1.json`，见下。
+文件名要和 `llmserver.json` 里的 `model` 一致。
 
 ---
 
 ## 三、跑起来
 
-**不需要编译**，双击 `llmserver.bat`（默认就是 V2，Bonsai 2.5）。
-想跑旧的 Bonsai 2 模型：`llmserver.bat v1`。看到这两行就成了：
+**不需要编译**，双击 `llmserver.bat`。它读 `llmserver.json`。
+想跑旧的 Bonsai 2 模型：把 bat 里 `CONFIG` 那一行改成 `server.v1.json`（配置就在旁边）。看到这两行就成了：
 
 ```
 load_model: initializing, n_slots = 1, n_ctx_slot = 131072
