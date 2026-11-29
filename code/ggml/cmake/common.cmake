@@ -65,6 +65,11 @@ function(ggml_cuda_fattn_vec_instances DIR OUT_SRCS)
 
     string(TOLOWER "${GGML_CUDA_FA_QUANTS}" FA_QUANTS)
     string(STRIP   "${FA_QUANTS}" FA_QUANTS)
+    if (GGML_CUDA_FA_SLIM AND FA_QUANTS STREQUAL "all")
+        # qwen27b only ever uses q3_0/q4_0 KV; f16/bf16 for vision, q8_0 as fallback.
+        set(FA_QUANTS "q3_0-q3_0;q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16")
+        message(STATUS "GGML_CUDA_FA_SLIM: narrowed FlashAttention to ${FA_QUANTS}")
+    endif()
     if (GGML_CUDA_FA_ALL_QUANTS)
         message(WARNING "GGML_CUDA_FA_ALL_QUANTS is deprecated, use GGML_CUDA_FA_QUANTS=all instead")
         set(FA_QUANTS all)

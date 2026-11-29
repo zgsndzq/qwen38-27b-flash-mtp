@@ -15,6 +15,11 @@ endif()
 
 find_package(CUDAToolkit)
 
+option(GGML_CUDA_PTQ1_L2_PREFETCH "ggml: prefetch the next PTQ1_0 mat-vec into L2 on Ada" ON)
+if (NOT GGML_CUDA_PTQ1_L2_PREFETCH)
+    add_compile_definitions(GGML_CUDA_PTQ1_L2_PREFETCH=0)
+endif()
+
 if (CUDAToolkit_FOUND)
     message(STATUS "CUDA Toolkit found")
 

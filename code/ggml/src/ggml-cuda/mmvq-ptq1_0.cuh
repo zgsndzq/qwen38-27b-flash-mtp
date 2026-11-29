@@ -30,6 +30,11 @@
 #include "vecdotq.cuh"
 
 #include <algorithm>
+#include <cstdlib>
+
+#ifndef GGML_CUDA_PTQ1_L2_PREFETCH
+#define GGML_CUDA_PTQ1_L2_PREFETCH 1
+#endif
 
 #define PTQ1_0_PT_PLANES 9
 
@@ -593,7 +598,15 @@ static void mul_mat_vec_ptq1_0_pt_launch(
     int pf_lines_per_cta = 0;
     const auto & pf_dev = ggml_cuda_info().devices[ggml_cuda_get_device()];
     const int pf_ctas = std::min(pf_dev.nsm, (int) block_nums.x);
-    if (g_ggml_cuda_l2_hint.ptr != nullptr && GGML_CUDA_CC_IS_NVIDIA(pf_dev.cc) && pf_dev.cc == GGML_CUDA_CC_ADA_LOVELACE) {
+    static const bool pf_on = [] {
+#if GGML_CUDA_PTQ1_L2_PREFETCH
+        const char * e = std::getenv("GGML_CUDA_PTQ1_L2_PREFETCH");
+        return !e || std::atoi(e) != 0;
+#else
+        return false;
+#endif
+    }();
+    if (pf_on && g_ggml_cuda_l2_hint.ptr != nullptr && GGML_CUDA_CC_IS_NVIDIA(pf_dev.cc) && pf_dev.cc == GGML_CUDA_CC_ADA_LOVELACE) {
         const size_t pf_bytes = std::min(g_ggml_cuda_l2_hint.bytes / 100 * PTQ1_0_L2_PREFETCH_PCT, (size_t) PTQ1_0_L2_PREFETCH_BYTES_ADA);
         pf_lines_per_cta = (int) (pf_bytes / 128 / pf_ctas);
         if (pf_lines_per_cta > 0) {

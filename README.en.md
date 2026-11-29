@@ -10,6 +10,26 @@ model**: the `PTQ1_0` tensor type and the MTP draft context only exist here.
 
 ---
 
+## Engine version
+
+Synced to **PrismML-Eng/llama.cpp `43f31f400` (1.1.0-dev)**, which brings upstream GDN L8P
+and the FlashAttention quantised K/V prefetch.
+
+The sync is a **path-mapped three-way merge** (the upstream root maps to `code/` here), with
+our side winning conflicts: `q3_0` K/V, tiered KV, slot resume, PTQ1_0 L2 prefetch, and the
+24k draft shortlist all survive. After the merge we restored upstream's `allow_l8p` and
+`pq2_0m` quantize definitions plus the `prefill_lean` declaration, and fixed the CUDA-side
+fallout — the tree now builds and runs clean on `sm_89`.
+
+**Builds are faster too.** `GGML_CUDA_FA_SLIM` is on by default: FlashAttention compiles
+only the five K/V combinations this fork uses (`q3_0` / `q4_0` / `q8_0` / `f16` / `bf16`)
+instead of all 64. A cold full build drops from **about an hour to 10–15 minutes**, and
+`ggml-cuda.dll` goes from 440 MB to 318 MB. Running `q4_1` / `q5_0` / `q5_1` needs
+`-DGGML_CUDA_FA_SLIM=OFF` and a reconfigure (budget an hour for the first build).
+Incremental builds are unaffected.
+
+---
+
 ## 1. Three places to download from
 
 | Where | What | Size | Needed? |
